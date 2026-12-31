@@ -1,0 +1,10 @@
+[conv] R=0 W=0 E=0
+  avg_busy_dies=0.00 avg_busy_chs=0.00 max_busy_dies=0
+  die_cmds:
+  hist_busy_dies:
+  zones_touched=0 avg_zones_per_win=0.00 max_zones_per_win=0
+[zns] R=0 W=2048 E=0
+  avg_busy_dies=3.95 avg_busy_chs=2.67 max_busy_dies=8
+  die_cmds: 256 256 256 256 256 256 256 256
+  hist_busy_dies: 1:338 2:344 3:328 4:260 5:209 6:170 7:203 8:196
+  zones_touched=32 avg_zones_per_win=8.50 max_zones_per_win=10

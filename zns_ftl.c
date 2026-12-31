@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-only
 
+#include "par_stat.h"
 #include <linux/ktime.h>
 #include <linux/sched/clock.h>
 
@@ -139,6 +140,7 @@ void zns_init_namespace(struct nvmev_ns *ns, uint32_t id, uint64_t size, void *m
 	zns_ftl = kmalloc(sizeof(struct zns_ftl) * nr_parts, GFP_KERNEL);
 	zns_init_params(&zpp, &spp, size);
 	zns_init_ftl(zns_ftl, &zpp, ssd, mapped_addr);
+        ssd->pst = &g_par[1];	
 
 	*ns = (struct nvmev_ns){
 		.id = id,

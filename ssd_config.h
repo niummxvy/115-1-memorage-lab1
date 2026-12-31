@@ -9,6 +9,7 @@
 #define ZNS_PROTOTYPE 2
 #define KV_PROTOTYPE 3
 #define WD_ZN540 4
+#define MIXED_LAB 5
 
 /* SSD Type */
 #define SSD_TYPE_NVM 0
@@ -109,18 +110,30 @@ static_assert((ONESHOT_PAGE_SIZE % FLASH_PAGE_SIZE) == 0);
 #define LBA_SIZE (1 << LBA_BITS)
 
 #elif (BASE_SSD == ZNS_PROTOTYPE)
-#define NR_NAMESPACES 1
+//#define NR_NAMESPACES 1
+#define NR_NAMESPACES 2
 
+#define MDTS (6)          /* 2^6 * 4KiB = 256 KiB max transfer, same as upstream */
+
+/*
 #define NS_SSD_TYPE_0 SSD_TYPE_ZNS
 #define NS_CAPACITY_0 (0)
 #define NS_SSD_TYPE_1 NS_SSD_TYPE_0
 #define NS_CAPACITY_1 (0)
-#define MDTS (6)
+*/
+#define NS_SSD_TYPE_0 SSD_TYPE_CONV
+#define NS_CAPACITY_0 GB(1)
+#define NS_SSD_TYPE_1 SSD_TYPE_ZNS
+#define NS_CAPACITY_1 GB(1)
+
 #define CELL_MODE (CELL_MODE_TLC)
 
 #define SSD_PARTITIONS (1)
-#define NAND_CHANNELS (8)
-#define LUNS_PER_NAND_CH (16)
+//#define NAND_CHANNELS (8)
+#define NAND_CHANNELS (4)
+//#define LUNS_PER_NAND_CH (16)
+//#define LUNS_PER_NAND_CH (1)
+#define LUNS_PER_NAND_CH (2)
 #define FLASH_PAGE_SIZE KB(64)
 #define PLNS_PER_LUN (1) /* not used*/
 #define DIES_PER_ZONE (1)
@@ -131,12 +144,19 @@ static_assert((ONESHOT_PAGE_SIZE % FLASH_PAGE_SIZE) == 0);
 #define ZONE_SIZE MB(96) /* kernal only support zone size which is power of 2 */
 #else /* If kernel is not modified, use this config for just testing ZNS*/
 #define ONESHOT_PAGE_SIZE (FLASH_PAGE_SIZE * 2)
-#define ZONE_SIZE MB(32)
+//#define ZONE_SIZE MB(32)
+#define ZONE_SIZE MB(8)
 #endif
+
+/* OP: if OP_AREA_PERCENT already exists further down in this block, change its value to 0.07
+   instead of adding this line */
+#define OP_AREA_PERCENT (0.07)
+
 static_assert((ONESHOT_PAGE_SIZE % FLASH_PAGE_SIZE) == 0);
 
 #define MAX_CH_XFER_SIZE (FLASH_PAGE_SIZE) /* to overlap with pcie transfer */
-#define WRITE_UNIT_SIZE (ONESHOT_PAGE_SIZE)
+//#define WRITE_UNIT_SIZE (ONESHOT_PAGE_SIZE)
+#define WRITE_UNIT_SIZE KB(4)
 
 #define NAND_CHANNEL_BANDWIDTH (800ull) //MB/s
 #define PCIE_BANDWIDTH (3200ull) //MB/s
@@ -174,6 +194,22 @@ static_assert((ZONE_SIZE % DIES_PER_ZONE) == 0);
 
 #define LBA_BITS (9)
 #define LBA_SIZE (1 << LBA_BITS)
+
+#elif (BASE_SSD == MIXED_LAB)  /* copy of ZNS_PROTOTYPE block, with overrides: */
+#define NR_NAMESPACES 2
+#define NS_SSD_TYPE_0 SSD_TYPE_CONV
+#define NS_CAPACITY_0 MB(1024)
+#define NS_SSD_TYPE_1 SSD_TYPE_ZNS
+#define NS_CAPACITY_1 MB(1984)        /* 248 zones x 8 MiB */
+#define SSD_PARTITIONS (1)
+#define NAND_CHANNELS (4)
+#define LUNS_PER_NAND_CH (2)
+#define DIES_PER_ZONE (1)             /* later try 8 to stripe each zone over all dies */
+#define ZONE_SIZE MB(8)
+/* conv-only macros: copy from SAMSUNG_970PRO block if the compiler complains, e.g. */
+#define OP_AREA_PERCENT (0.07)
+#define GLOBAL_WB_SIZE (NAND_CHANNELS * LUNS_PER_NAND_CH * ONESHOT_PAGE_SIZE * 2)
+
 
 #elif (BASE_SSD == WD_ZN540)
 #define NR_NAMESPACES 1
@@ -241,6 +277,7 @@ static_assert((ZONE_SIZE % DIES_PER_ZONE) == 0);
 #define LBA_SIZE (1 << LBA_BITS)
 #endif
 ///////////////////////////////////////////////////////////////////////////
+
 
 static const uint32_t ns_ssd_type[] = { NS_SSD_TYPE_0, NS_SSD_TYPE_1 };
 static const uint64_t ns_capacity[] = { NS_CAPACITY_0, NS_CAPACITY_1 };

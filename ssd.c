@@ -5,6 +5,7 @@
 
 #include "nvmev.h"
 #include "ssd.h"
+#include "par_stat.h"
 
 static inline uint64_t __get_ioclock(struct ssd *ssd)
 {
@@ -294,6 +295,7 @@ static void ssd_remove_pcie(struct ssd_pcie *pcie)
 
 void ssd_init(struct ssd *ssd, struct ssdparams *spp, uint32_t cpu_nr_dispatcher)
 {
+	ssd->pst = NULL;  
 	uint32_t i;
 	/* copy spp */
 	ssd->sp = *spp;
@@ -449,10 +451,20 @@ uint64_t ssd_advance_nand(struct ssd *ssd, struct nand_cmd *ncmd)
 		NVMEV_ERROR("Unsupported NAND command: 0x%x\n", c);
 		return 0;
 	}
+	
+	if (ssd && ssd->pst)
+		par_record_nand(ssd->pst, ssd, ncmd, cmd_stime);
+
 
 	return completed_time;
 }
+/*
+uint64_t ssd_record_parallel_stats(ssd, ncmd, cmd_stime, completed_time){
+        if ((stats->write_ops % PAR_STATS_INTERVAL) == 0)
+                ssd_print_parallel_stats(ssd);
 
+}
+*/
 uint64_t ssd_next_idle_time(struct ssd *ssd)
 {
 	struct ssdparams *spp = &ssd->sp;
@@ -470,6 +482,7 @@ uint64_t ssd_next_idle_time(struct ssd *ssd)
 
 	return latest;
 }
+
 
 void adjust_ftl_latency(int target, int lat)
 {

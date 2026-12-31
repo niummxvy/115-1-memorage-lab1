@@ -1,0 +1,15 @@
+[global]
+name=f2fs-par16
+directory=/dev/nvme0n1
+filename_format='f2fs-job.$jobnum'
+ioengine=libaio
+direct=1
+rw=write
+bs=128k
+iodepth=1
+numjobs=16
+size=32M
+fallocate=none
+group_reporting
+output=f2fs-par16.txt
+

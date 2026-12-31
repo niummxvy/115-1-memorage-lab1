@@ -10,6 +10,7 @@
 #include <linux/delay.h>
 #include <linux/uaccess.h>
 #include <linux/version.h>
+#include "par_stat.h"
 
 #ifdef CONFIG_X86
 #include <asm/e820/types.h>
@@ -540,17 +541,20 @@ static void NVMEV_NAMESPACE_INIT(struct nvmev_dev *nvmev_vdev)
 		else
 			size = min(NS_CAPACITY(i), remaining_capacity);
 
-		if (NS_SSD_TYPE(i) == SSD_TYPE_NVM)
-			simple_init_namespace(&ns[i], i, size, ns_addr, disp_no);
-		else if (NS_SSD_TYPE(i) == SSD_TYPE_CONV)
+		//if (NS_SSD_TYPE(i) == SSD_TYPE_NVM)
+		//	simple_init_namespace(&ns[i], i, size, ns_addr, disp_no);
+		//else if (NS_SSD_TYPE(i) == SSD_TYPE_CONV)
+		if (NS_SSD_TYPE(i) == SSD_TYPE_CONV)
 			conv_init_namespace(&ns[i], i, size, ns_addr, disp_no);
 		else if (NS_SSD_TYPE(i) == SSD_TYPE_ZNS)
 			zns_init_namespace(&ns[i], i, size, ns_addr, disp_no);
-		else if (NS_SSD_TYPE(i) == SSD_TYPE_KV)
-			kv_init_namespace(&ns[i], i, size, ns_addr, disp_no);
 		else
 			BUG_ON(1);
-
+			
+                //else if (NS_SSD_TYPE(i) == SSD_TYPE_KV)
+		//	kv_init_namespace(&ns[i], i, size, ns_addr, disp_no);
+                
+                
 		remaining_capacity -= size;
 		ns_addr += size;
 		NVMEV_INFO("ns %d/%d: size %lld MiB\n", i, nr_ns, BYTE_TO_MB(ns[i].size));
@@ -647,6 +651,8 @@ static int NVMeV_init(void)
 
 	NVMEV_INFO("Virtual NVMe device created\n");
 
+	par_proc_init();
+
 	return 0;
 
 ret_err:
@@ -656,6 +662,7 @@ ret_err:
 
 static void NVMeV_exit(void)
 {
+	par_proc_exit(); 
 	int i;
 
 	if (nvmev_vdev->virt_bus != NULL) {

@@ -58,6 +58,9 @@ enum { CELL_TYPE_LSB, CELL_TYPE_MSB, CELL_TYPE_CSB, MAX_CELL_TYPES };
 #define CH_BITS (8)
 #define RSB_BITS (TOTAL_PPA_BITS - (BLK_BITS + PAGE_BITS + PL_BITS + LUN_BITS + CH_BITS))
 
+#define PAR_STATS_INTERVAL 256
+
+
 /* describe a physical page addr */
 struct ppa {
 	union {
@@ -210,12 +213,30 @@ struct ssdparams {
 	unsigned long long write_buffer_size;
 };
 
+struct par_stat;
+
 struct ssd {
 	struct ssdparams sp;
 	struct ssd_channel *ch;
 	struct ssd_pcie *pcie;
 	struct buffer *write_buffer;
 	unsigned int cpu_nr_dispatcher;
+	struct par_stat *pst;
+	struct ssd_parallel_stats *par_stats;
+};
+
+struct ssd_parallel_stats {
+    uint64_t total_ops;
+    uint64_t read_ops;
+    uint64_t write_ops;
+    uint64_t erase_ops;
+
+    uint64_t channel_ops[NAND_CHANNELS];
+    uint64_t channel_busy_until[NAND_CHANNELS];
+
+    uint32_t max_parallel_channels;
+    uint32_t nsid;
+    uint8_t csi;
 };
 
 static inline struct ssd_channel *get_ch(struct ssd *ssd, struct ppa *ppa)
@@ -252,6 +273,9 @@ static inline uint32_t get_cell(struct ssd *ssd, struct ppa *ppa)
 	struct ssdparams *spp = &ssd->sp;
 	return (ppa->g.pg / spp->pgs_per_flashpg) % (spp->cell_mode);
 }
+
+
+
 
 void ssd_init_params(struct ssdparams *spp, uint64_t capacity, uint32_t nparts);
 void ssd_init(struct ssd *ssd, struct ssdparams *spp, uint32_t cpu_nr_dispatcher);

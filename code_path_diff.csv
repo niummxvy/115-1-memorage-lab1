@@ -1,0 +1,7 @@
+主題,傳統 ( conv_ftl.c ),ZNS（ zns_ftl.c 、 zns_read_write.c 、 zns_mgmt_*.c ）
+命名空間初始化,main.c:NVMEV_NAMESPACE_INIT 呼叫 conv_init_namespace() ，其會設定 CSI = NVM 與 proc_io_cmd = conv_proc_nvme_io_cmd 。,同一個迴圈會呼叫 zns_init_namespace() ，其會設定 CSI = ZNS、 zns_proc_nvme_io_cmd 與區域描述元陣列。
+Identify,admin.c 只會傳回通用的 Identify Namespace（CNS 00h）。,它也會回應 ZNS 專用的 CNS 05h/06h（zone 大小、最大開啟/作用中 zone 數、ZASL）。
+I/O 指令,僅有 Read、Write 與 Flush，且可在任意 LBA 執行。,新增 Zone Mgmt Send（0x79：open/close/finish/reset）、Zone Mgmt Recv（0x7A：report zones）與 Zone Append（0x7D），並拒絕不在寫入指標位置的寫入。
+資料放置,頁面層級的 L2P 表（ maptbl / rmap ）加上 get_new_page() / advance_write_pointer() ，會將連續頁面分散到各通道，再分散到各 LUN。,沒有映射表：LBA → zone → die 是計算出來的（ zone*DIES_PER_ZONE % tt_luns 加上偏移量），因此 zone 編號決定會使用哪些 die。
+空間管理,隱藏的 FTL：當空閒 line 不足時，前景 GC（ foreground_gc / do_gc ）會複製有效頁面，因此寫入放大率大於 1。,沒有裝置端 GC：主機必須重設 zone，而 zone 狀態（ EMPTY→OPEN→FULL ）與寫入指標對主機可見。
+時序模型,兩者共用 ssd.c （ ssd_advance_nand 、 ssd_advance_pcie ，通道模型）。,因此，任何效能或平行度差異僅來自 FTL 放置策略，而非時序模型。

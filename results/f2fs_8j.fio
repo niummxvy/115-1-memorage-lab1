@@ -1,0 +1,40 @@
+f: (g=0): rw=write, bs=(R) 128KiB-128KiB, (W) 128KiB-128KiB, (T) 128KiB-128KiB, ioengine=psync, iodepth=1
+...
+fio-3.36
+Starting 8 processes
+f: Laying out IO file (1 file / 128MiB)
+f: Laying out IO file (1 file / 128MiB)
+f: Laying out IO file (1 file / 128MiB)
+f: Laying out IO file (1 file / 128MiB)
+f: Laying out IO file (1 file / 128MiB)
+f: Laying out IO file (1 file / 128MiB)
+f: Laying out IO file (1 file / 128MiB)
+f: Laying out IO file (1 file / 128MiB)
+
+f: (groupid=0, jobs=8): err= 0: pid=11774: Mon Dec 28 14:26:59 2026
+  write: IOPS=392, BW=49.0MiB/s (51.4MB/s)(1024MiB/20897msec); 0 zone resets
+    clat (usec): min=106, max=107456, avg=14663.36, stdev=18065.60
+     lat (usec): min=107, max=107460, avg=14669.00, stdev=18063.93
+    clat percentiles (usec):
+     |  1.00th=[   112],  5.00th=[   119], 10.00th=[   127], 20.00th=[   139],
+     | 30.00th=[   151], 40.00th=[   176], 50.00th=[   289], 60.00th=[ 16712],
+     | 70.00th=[ 26870], 80.00th=[ 36963], 90.00th=[ 40633], 95.00th=[ 45876],
+     | 99.00th=[ 55313], 99.50th=[ 58983], 99.90th=[ 67634], 99.95th=[ 72877],
+     | 99.99th=[107480]
+   bw (  KiB/s): min=42141, max=495360, per=100.00%, avg=69406.67, stdev=11034.06, samples=235
+   iops        : min=  324, max= 3870, avg=539.28, stdev=86.28, samples=235
+  lat (usec)   : 250=48.73%, 500=3.94%, 750=0.93%, 1000=0.51%
+  lat (msec)   : 2=1.04%, 4=0.72%, 10=1.40%, 20=7.57%, 50=32.17%
+  lat (msec)   : 100=2.98%, 250=0.01%
+  cpu          : usr=0.07%, sys=2.48%, ctx=6201, majf=0, minf=107
+  IO depths    : 1=100.0%, 2=0.0%, 4=0.0%, 8=0.0%, 16=0.0%, 32=0.0%, >=64=0.0%
+     submit    : 0=0.0%, 4=100.0%, 8=0.0%, 16=0.0%, 32=0.0%, 64=0.0%, >=64=0.0%
+     complete  : 0=0.0%, 4=100.0%, 8=0.0%, 16=0.0%, 32=0.0%, 64=0.0%, >=64=0.0%
+     issued rwts: total=0,8192,0,0 short=0,0,0,0 dropped=0,0,0,0
+     latency   : target=0, window=0, percentile=100.00%, depth=1
+
+Run status group 0 (all jobs):
+  WRITE: bw=49.0MiB/s (51.4MB/s), 49.0MiB/s-49.0MiB/s (51.4MB/s-51.4MB/s), io=1024MiB (1074MB), run=20897-20897msec
+
+Disk stats (read/write):
+  nvme0n1: ios=0/39, sectors=0/18232, merge=0/0, ticks=0/353, in_queue=353, util=0.21%

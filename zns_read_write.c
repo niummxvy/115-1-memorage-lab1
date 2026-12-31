@@ -3,6 +3,7 @@
 #include "nvmev.h"
 #include "ssd.h"
 #include "zns_ftl.h"
+#include "par_stat.h"
 
 static inline uint32_t __nr_lbas_from_rw_cmd(struct nvme_rw_command *cmd)
 {
@@ -72,7 +73,7 @@ static bool __zns_write(struct zns_ftl *zns_ftl, struct nvmev_request *req,
 	uint64_t nr_lba = __nr_lbas_from_rw_cmd(cmd);
 	uint64_t slpn, elpn, lpn, zone_elpn;
 	// get zone from start_lbai
-	uint32_t zid = lba_to_zone(zns_ftl, slba);
+	uint32_t zid = lba_to_zone(zns_ftl, slba); 
 	enum zone_state state = zone_descs[zid].state;
 
 	uint64_t nsecs_start = req->nsecs_start;
@@ -83,6 +84,8 @@ static bool __zns_write(struct zns_ftl *zns_ftl, struct nvmev_request *req,
 	uint64_t pgs = 0;
 
 	struct buffer *write_buffer;
+
+	par_record_zone(zns_ftl->ssd->pst, zid); 
 
 	if (cmd->opcode == nvme_cmd_zone_append) {
 		slba = zone_descs[zid].wp;

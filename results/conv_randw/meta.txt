@@ -1,0 +1,9 @@
+cond=conv_randw
+section=conv
+date=2026-12-28T13:27:18+08:00
+kernel=6.8.0-155-generic
+device=/dev/nvme0n1
+zoned=none
+scheduler=[none] mq-deadline 
+zone_sectors=0
+cmd=fio --name=c --filename=/dev/nvme0n1 --direct=1 --ioengine=libaio --rw=randwrite --bs=4k --iodepth=32 --size=512M --group_reporting

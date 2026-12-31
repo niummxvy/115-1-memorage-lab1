@@ -1,0 +1,44 @@
+(1)
+make -j2
+sudo insmod ./nvmev.ko memmap_start=5G memmap_size=3G cpus=2,3
+sudo nvme list   
+sudo nvme id-ctrl /dev/nvme0 | head -30
+sudo nvme id-ns  /dev/nvme0n1 -H | head -40  
+sudo nvme ns-descs /dev/nvme0n2   
+sudo nvme zns id-ctrl /dev/nvme0   
+sudo nvme zns id-ns /dev/nvme0n2
+sudo nvme zns report-zones /dev/nvme0n2 -d 4
+cat /sys/block/nvme0n1/queue/zoned /sys/block/nvme0n2/queue/zoned 
+
+(2)
+results/demo_conv.fio
+results/demo_zns.fio
+
+(3)
+code_path_diff.csv
+
+(4)
+echo 0 | sudo tee /proc/nvmev_par >/dev/null          
+sudo fio --name=c --filename=/dev/nvme0n1 --direct=1 --ioengine=libaio \
+         --rw=write --bs=128k --iodepth=8 --size=256M --group_reporting >/dev/null
+sudo nvme zns reset-zone /dev/nvme0n2 -a
+sudo fio --name=z --filename=/dev/nvme0n2 --zonemode=zbd --direct=1 --ioengine=psync \
+         --rw=write --bs=128k --size=64M --numjobs=4 --offset_increment=72M --group_reporting >/dev/null
+echo 0 | sudo tee /proc/nvmev_par >/dev/null          
+sudo dmesg | grep "NVMeVirt\[par\]" | tail -6
+
+
+(5)
+sudo nvme zns reset-zone /dev/nvme0n2 -a
+sudo mkfs.f2fs -f -m -c /dev/nvme0n2 /dev/nvme0n1
+sudo mkdir -p /mnt/f2fs && sudo mount -t f2fs /dev/nvme0n1 /mnt/f2fs
+bash f2fs_lab.sh
+sudo umount /mnt/f2fs
+
+bash zonefs_lab.sh
+sudo umount /mnt/zonefs
+
+bash conv_lab.sh
+
+python3 plot.py
+(check result/parallelism.png)

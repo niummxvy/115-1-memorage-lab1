@@ -1,0 +1,9 @@
+cond=zns_1job
+section=zns
+date=2026-12-28T13:27:36+08:00
+kernel=6.8.0-155-generic
+device=/dev/nvme0n2
+zoned=host-managed
+scheduler=none [mq-deadline] 
+zone_sectors=16384
+cmd=fio --name=z --filename=/dev/nvme0n2 --zonemode=zbd --direct=1 --ioengine=psync --rw=write --bs=128k --size=16M --group_reporting

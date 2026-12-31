@@ -1,0 +1,27 @@
+[global]
+# zonefs sequential zone file
+# filename=/mnt/zonefs/seq/0
+
+# zonefs sequential writes require direct I/O
+direct=1
+ioengine=libaio
+
+bs=4k
+iodepth=8
+numjobs=1
+
+# One zone file is 2 GiB in this example
+size=2G
+
+# Do not preallocate; zonefs files map fixed zones
+fallocate=none
+
+group_reporting=1
+exitall=1
+ramp_time=5
+
+
+[zonefs-seqwrite]
+rw=write
+offset=0
+end_fsync=1

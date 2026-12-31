@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-only
 
+#include "par_stat.h"
 #include <linux/vmalloc.h>
 #include <linux/ktime.h>
 #include <linux/sched/clock.h>
@@ -391,6 +392,7 @@ void conv_init_namespace(struct nvmev_ns *ns, uint32_t id, uint64_t size, void *
 	for (i = 0; i < nr_parts; i++) {
 		ssd = kmalloc(sizeof(struct ssd), GFP_KERNEL);
 		ssd_init(ssd, &spp, cpu_nr_dispatcher);
+		ssd->pst = &g_par[0];  
 		conv_init_ftl(&conv_ftls[i], &cpp, ssd);
 	}
 
@@ -402,6 +404,7 @@ void conv_init_namespace(struct nvmev_ns *ns, uint32_t id, uint64_t size, void *
 
 		conv_ftls[i].ssd->pcie = conv_ftls[0].ssd->pcie;
 		conv_ftls[i].ssd->write_buffer = conv_ftls[0].ssd->write_buffer;
+		
 	}
 
 	ns->id = id;
